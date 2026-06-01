@@ -1,0 +1,582 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>Efecto Bermu · Dashboard Negro y Dorado</title>
+    <!-- Google Fonts: Inter + espacio para datos -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;14..32,400;14..32,500;14..32,600;14..32,700&display=swap" rel="stylesheet">
+    <!-- Font Awesome 6 (iconos) -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <!-- Chart.js para gráfico de tendencia -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background-color: #0A0A0A;
+            font-family: 'Inter', sans-serif;
+            color: #FFFFFF;
+            padding: 2rem 1.5rem;
+        }
+
+        .dashboard {
+            max-width: 1600px;
+            margin: 0 auto;
+        }
+
+        /* Tipografía dorada */
+        .gold {
+            color: #D4AF37;
+        }
+        .border-gold {
+            border-color: #D4AF37;
+        }
+        .bg-gold {
+            background-color: #D4AF37;
+            color: #0A0A0A;
+        }
+
+        /* Tarjetas */
+        .card {
+            background: #111111;
+            border-radius: 24px;
+            border: 1px solid #2A2A2A;
+            padding: 1.5rem;
+            transition: all 0.2s;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.4);
+        }
+        .card:hover {
+            border-color: #D4AF37;
+        }
+
+        .section-title {
+            font-size: 1.3rem;
+            font-weight: 600;
+            margin-bottom: 1.2rem;
+            display: flex;
+            align-items: center;
+            gap: 0.6rem;
+            border-left: 4px solid #D4AF37;
+            padding-left: 0.8rem;
+        }
+
+        /* KPIs grid */
+        .kpi-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+        .kpi-card {
+            background: #111111;
+            border-radius: 20px;
+            padding: 1.2rem 1.5rem;
+            border: 1px solid #2A2A2A;
+        }
+        .kpi-label {
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: #A0A0A0;
+        }
+        .kpi-value {
+            font-size: 2.2rem;
+            font-weight: 700;
+            margin-top: 0.3rem;
+            word-break: break-word;
+        }
+
+        /* Formulario rápido */
+        .rapid-form {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 1rem;
+            align-items: flex-end;
+        }
+        .form-group {
+            flex: 1 0 140px;
+        }
+        .form-group label {
+            font-size: 0.7rem;
+            color: #D4AF37;
+            display: block;
+            margin-bottom: 0.2rem;
+        }
+        input, select, button {
+            font-family: 'Inter', sans-serif;
+            background: #1E1E1E;
+            border: 1px solid #333;
+            padding: 0.7rem 1rem;
+            border-radius: 16px;
+            color: white;
+            width: 100%;
+            font-size: 0.9rem;
+            transition: 0.2s;
+        }
+        input:focus, select:focus {
+            outline: none;
+            border-color: #D4AF37;
+            box-shadow: 0 0 0 2px rgba(212, 175, 55, 0.2);
+        }
+        .btn-primary {
+            background: #D4AF37;
+            color: #0A0A0A;
+            font-weight: 700;
+            border: none;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+        .btn-primary:hover {
+            background: #C59B2E;
+        }
+
+        /* Tabla editable */
+        .table-wrapper {
+            overflow-x: auto;
+            margin-top: 1rem;
+        }
+        .data-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.85rem;
+        }
+        .data-table th, .data-table td {
+            text-align: left;
+            padding: 0.9rem 0.6rem;
+            border-bottom: 1px solid #2A2A2A;
+        }
+        .data-table th {
+            color: #D4AF37;
+            font-weight: 600;
+        }
+        .editable-cell {
+            cursor: pointer;
+            transition: background 0.1s;
+        }
+        .editable-cell:hover {
+            background: #1F1F1F;
+        }
+        .btn-icon {
+            background: none;
+            border: none;
+            color: #D4AF37;
+            cursor: pointer;
+            font-size: 1rem;
+            width: auto;
+            padding: 0.2rem;
+        }
+        .btn-icon:hover {
+            color: #FFFFFF;
+        }
+
+        /* presupuestos */
+        .category-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+        .progress-bar {
+            background: #2A2A2A;
+            border-radius: 20px;
+            height: 6px;
+            width: 100%;
+            margin-top: 6px;
+        }
+        .progress-fill {
+            background: #D4AF37;
+            width: 0%;
+            height: 6px;
+            border-radius: 20px;
+        }
+
+        /* filtros */
+        .filter-bar {
+            display: flex;
+            gap: 1rem;
+            align-items: center;
+            flex-wrap: wrap;
+            margin-bottom: 1.5rem;
+        }
+        .filter-select {
+            width: auto;
+            min-width: 130px;
+            background: #1E1E1E;
+        }
+
+        @media (max-width: 760px) {
+            body { padding: 1rem; }
+            .kpi-value { font-size: 1.5rem; }
+        }
+    </style>
+</head>
+<body>
+<div class="dashboard">
+    <!-- Header con identidad -->
+    <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; margin-bottom: 1.8rem;">
+        <div>
+            <h1 style="font-size: 2rem; letter-spacing: -1px;"><span class="gold">✦</span> EFECTO BERMU</h1>
+            <p style="color: #A0A0A0;">Control total · Edita cualquier dato · Visualiza por día, mes o año</p>
+        </div>
+        <div style="background: #111; border:1px solid #D4AF37; border-radius: 60px; padding: 0.3rem 1.2rem;">
+            <i class="fas fa-chart-line gold"></i> <span id="fechaActualDisplay" style="font-weight:500;">Hoy</span>
+        </div>
+    </div>
+
+    <!-- KPIs dinámicos -->
+    <div class="kpi-grid" id="kpiContainer">
+        <div class="kpi-card"><div class="kpi-label">💰 INGRESOS (periodo)</div><div class="kpi-value" id="totalIngresos">0,00 €</div></div>
+        <div class="kpi-card"><div class="kpi-label">💸 GASTOS (periodo)</div><div class="kpi-value" id="totalGastos">0,00 €</div></div>
+        <div class="kpi-card"><div class="kpi-label">⚖️ SALDO NETO</div><div class="kpi-value" id="saldoNeto">0,00 €</div></div>
+        <div class="kpi-card"><div class="kpi-label">📊 AHORRO / MES (promedio)</div><div class="kpi-value" id="ahorroPromedio">0,00 €</div></div>
+    </div>
+
+    <!-- Filtros y registro rápido -->
+    <div class="card" style="margin-bottom: 1.8rem;">
+        <div class="section-title"><i class="fas fa-filter gold"></i> Filtros y nuevo movimiento</div>
+        <div class="filter-bar">
+            <select id="filtroTipo" class="filter-select">
+                <option value="dia">📅 Día específico</option>
+                <option value="mes">📆 Mes</option>
+                <option value="anio">📈 Año</option>
+            </select>
+            <input type="date" id="fechaDia" style="width: auto;">
+            <select id="filtroMes" style="width: auto;" disabled>
+                <option value="0">Enero</option><option value="1">Febrero</option><option value="2">Marzo</option><option value="3">Abril</option>
+                <option value="4">Mayo</option><option value="5">Junio</option><option value="6">Julio</option><option value="7">Agosto</option>
+                <option value="8">Septiembre</option><option value="9">Octubre</option><option value="10">Noviembre</option><option value="11">Diciembre</option>
+            </select>
+            <input type="number" id="filtroAnio" placeholder="Año" style="width: 100px;" value="2026">
+            <button id="aplicarFiltro" class="btn-primary" style="width: auto; padding: 0.6rem 1.5rem;"><i class="fas fa-chart-simple"></i> Aplicar</button>
+        </div>
+        <div class="rapid-form" style="margin-top: 1rem;">
+            <div class="form-group"><label>📌 Concepto</label><input type="text" id="concepto" placeholder="Ej. Freelance"></div>
+            <div class="form-group"><label>💶 Monto</label><input type="number" id="monto" placeholder="0.00"></div>
+            <div class="form-group"><label>📂 Categoría</label>
+                <select id="categoria"><option>Ingresos extras</option><option>Comida</option><option>Transporte</option><option>Vivienda</option><option>Ocio</option><option>Salud</option></select>
+            </div>
+            <div class="form-group"><label>🔄 Tipo</label>
+                <select id="tipoMov"><option value="ingreso">Ingreso</option><option value="gasto">Gasto</option></select>
+            </div>
+            <div class="form-group"><label>📅 Fecha</label><input type="date" id="fechaMovimiento"></div>
+            <button id="btnAgregar" class="btn-primary"><i class="fas fa-plus-circle"></i> Registrar</button>
+        </div>
+    </div>
+
+    <!-- Tabla de movimientos (editable) -->
+    <div class="card" style="margin-bottom: 2rem;">
+        <div class="section-title"><i class="fas fa-table gold"></i> Movimientos del período (doble clic para editar)</div>
+        <div class="table-wrapper">
+            <table class="data-table" id="tablaMovimientos">
+                <thead><tr><th>Fecha</th><th>Concepto</th><th>Categoría</th><th>Monto</th><th>Tipo</th><th>Acciones</th></tr></thead>
+                <tbody id="movimientosBody"></tbody>
+            </table>
+        </div>
+        <p class="gold" style="font-size:0.7rem; margin-top: 0.5rem;">✏️ Edición: haz doble clic sobre cualquier celda de texto/número.</p>
+    </div>
+
+    <!-- Presupuestos editables por categoría y gráfico mensual -->
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(320px,1fr)); gap: 1.8rem;">
+        <div class="card">
+            <div class="section-title"><i class="fas fa-coins gold"></i> Presupuestos x categoría (editable)</div>
+            <div id="budgetList"></div>
+            <div class="gold" style="font-size:0.7rem; margin-top: 0.6rem;">🔨 Doble clic sobre el monto del presupuesto para modificarlo.</div>
+        </div>
+        <div class="card">
+            <div class="section-title"><i class="fas fa-chart-line gold"></i> Evolución mensual (últimos 6 meses)</div>
+            <canvas id="monthlyChart" width="400" height="200" style="max-height: 250px;"></canvas>
+        </div>
+    </div>
+</div>
+
+<script>
+    // ---------- DATOS GLOBALES ----------
+    let movimientos = [];  // cada objeto: { fecha, concepto, categoria, monto, tipo }
+    let budgets = {       // presupuestos por categoría (límite mensual)
+        "Ingresos extras": 0,
+        "Comida": 300,
+        "Transporte": 150,
+        "Vivienda": 800,
+        "Ocio": 200,
+        "Salud": 100
+    };
+    let currentFilter = { tipo: "dia", fecha: null, mes: null, anio: 2026 };
+    let chartInstance = null;
+
+    // cargar datos de localStorage si existen
+    function loadFromStorage() {
+        const storedMoves = localStorage.getItem("bermu_moves");
+        const storedBudgets = localStorage.getItem("bermu_budgets");
+        if(storedMoves) movimientos = JSON.parse(storedMoves);
+        if(storedBudgets) budgets = JSON.parse(storedBudgets);
+        // inicializar fechas por defecto para evitar vacío
+        if(movimientos.length === 0) {
+            // no precargamos ningún dato, queda vacío totalmente
+        }
+    }
+    function saveToStorage() {
+        localStorage.setItem("bermu_moves", JSON.stringify(movimientos));
+        localStorage.setItem("bermu_budgets", JSON.stringify(budgets));
+    }
+
+    // helper: filtrar movimientos según filtro actual
+    function getFilteredMovements() {
+        if(!movimientos.length) return [];
+        const { tipo, fecha, mes, anio } = currentFilter;
+        return movimientos.filter(m => {
+            const d = new Date(m.fecha);
+            const year = d.getFullYear();
+            const month = d.getMonth();
+            const day = d.getDate();
+            if(tipo === "dia" && fecha) {
+                const target = new Date(fecha);
+                return year === target.getFullYear() && month === target.getMonth() && day === target.getDate();
+            } else if(tipo === "mes") {
+                return (year === anio && month === mes);
+            } else if(tipo === "anio") {
+                return year === anio;
+            }
+            return true;
+        });
+    }
+
+    // actualizar KPIs y tabla + presupuestos + gráfico
+    function updateDashboard() {
+        const filtered = getFilteredMovements();
+        let ingresos = 0, gastos = 0;
+        filtered.forEach(m => {
+            if(m.monto > 0) ingresos += m.monto;
+            else gastos += Math.abs(m.monto);
+        });
+        const saldo = ingresos - gastos;
+        document.getElementById("totalIngresos").innerText = ingresos.toFixed(2) + " €";
+        document.getElementById("totalGastos").innerText = gastos.toFixed(2) + " €";
+        document.getElementById("saldoNeto").innerText = saldo.toFixed(2) + " €";
+        
+        // ahorro promedio mensual (basado en todos los movimientos agrupados por mes)
+        const monthlyMap = new Map();
+        movimientos.forEach(m => {
+            const d = new Date(m.fecha);
+            const key = `${d.getFullYear()}-${d.getMonth()}`;
+            const prev = monthlyMap.get(key) || { ing:0, gas:0 };
+            if(m.monto>0) prev.ing += m.monto;
+            else prev.gas += Math.abs(m.monto);
+            monthlyMap.set(key, prev);
+        });
+        let totalAhorroMeses = 0;
+        for(let [_, vals] of monthlyMap.entries()) {
+            totalAhorroMeses += (vals.ing - vals.gas);
+        }
+        const promedio = monthlyMap.size ? totalAhorroMeses / monthlyMap.size : 0;
+        document.getElementById("ahorroPromedio").innerText = promedio.toFixed(2) + " €";
+        
+        renderTabla(filtered);
+        renderBudgets(filtered);  // actualiza progreso de gastos en categorías
+        updateChart();
+        saveToStorage();
+    }
+
+    // Tabla editable (doble click)
+    function renderTabla(filteredArray) {
+        const tbody = document.getElementById("movimientosBody");
+        tbody.innerHTML = "";
+        filteredArray.forEach((mov, idxGlobal) => {
+            // idxGlobal es el índice dentro de filteredArray, necesitamos el índice real en movimientos para editar/eliminar
+            const realIndex = movimientos.findIndex(m => m.fecha === mov.fecha && m.concepto === mov.concepto && Math.abs(m.monto - mov.monto)<0.01 && m.categoria === mov.categoria);
+            const row = tbody.insertRow();
+            const fields = ["fecha", "concepto", "categoria", "monto", "tipo"];
+            fields.forEach(field => {
+                const cell = row.insertCell();
+                let value = mov[field];
+                if(field === "monto") value = (value>0 ? "+" : "") + value.toFixed(2) + " €";
+                if(field === "tipo") value = (mov.tipo === "ingreso" ? "Ingreso" : "Gasto");
+                cell.innerText = value;
+                cell.classList.add("editable-cell");
+                cell.setAttribute("data-field", field);
+                cell.setAttribute("data-idx", realIndex);
+                cell.addEventListener("dblclick", (e) => {
+                    e.stopPropagation();
+                    const fieldEdit = cell.getAttribute("data-field");
+                    const idx = parseInt(cell.getAttribute("data-idx"));
+                    if(isNaN(idx)) return;
+                    let newVal = prompt(`Editar ${fieldEdit}`, movimientos[idx][fieldEdit]);
+                    if(newVal !== null) {
+                        if(fieldEdit === "monto") {
+                            let num = parseFloat(newVal);
+                            if(!isNaN(num)) {
+                                if(movimientos[idx].tipo === "gasto" && num>0) num = -Math.abs(num);
+                                if(movimientos[idx].tipo === "ingreso" && num<0) num = Math.abs(num);
+                                movimientos[idx][fieldEdit] = num;
+                            }
+                        } else if(fieldEdit === "fecha") {
+                            if(newVal.match(/\d{4}-\d{2}-\d{2}/)) movimientos[idx][fieldEdit] = newVal;
+                            else alert("Formato YYYY-MM-DD");
+                        } else if(fieldEdit === "concepto" || fieldEdit === "categoria") {
+                            movimientos[idx][fieldEdit] = newVal;
+                        } else if(fieldEdit === "tipo") {
+                            let tipoLower = newVal.toLowerCase();
+                            if(tipoLower === "ingreso" || tipoLower === "gasto") {
+                                movimientos[idx].tipo = tipoLower;
+                                if(tipoLower === "ingreso" && movimientos[idx].monto < 0) movimientos[idx].monto = Math.abs(movimientos[idx].monto);
+                                if(tipoLower === "gasto" && movimientos[idx].monto > 0) movimientos[idx].monto = -Math.abs(movimientos[idx].monto);
+                            }
+                        }
+                        updateDashboard();
+                    }
+                });
+            });
+            // botón eliminar
+            const cellAccion = row.insertCell();
+            const delBtn = document.createElement("button");
+            delBtn.innerHTML = '<i class="fas fa-trash-alt"></i>';
+            delBtn.className = "btn-icon";
+            delBtn.onclick = () => {
+                if(confirm("¿Eliminar movimiento?")) {
+                    movimientos.splice(realIndex,1);
+                    updateDashboard();
+                }
+            };
+            cellAccion.appendChild(delBtn);
+        });
+    }
+
+    // Presupuestos editables
+    function renderBudgets(filtered) {
+        const container = document.getElementById("budgetList");
+        container.innerHTML = "";
+        // calcular gastos por categoría en el período actual filtrado (para mostrar el progreso)
+        let gastosPorCat = {};
+        filtered.forEach(m => {
+            if(m.monto < 0) {
+                let cat = m.categoria;
+                gastosPorCat[cat] = (gastosPorCat[cat] || 0) + Math.abs(m.monto);
+            }
+        });
+        for(let [cat, limite] of Object.entries(budgets)) {
+            const gastado = gastosPorCat[cat] || 0;
+            const porcentaje = limite > 0 ? (gastado / limite) * 100 : 0;
+            const div = document.createElement("div");
+            div.className = "category-item";
+            div.innerHTML = `
+                <div style="flex:1"><strong>${cat}</strong><br><span style="font-size:0.7rem;">${gastado.toFixed(2)} € / <span class="editable-budget" data-cat="${cat}" style="cursor:pointer; border-bottom:1px dashed gold;">${limite.toFixed(2)} €</span></span>
+                <div class="progress-bar"><div class="progress-fill" style="width: ${Math.min(porcentaje,100)}%;"></div></div></div>
+            `;
+            container.appendChild(div);
+        }
+        // hacer editables los limites
+        document.querySelectorAll(".editable-budget").forEach(el => {
+            el.addEventListener("dblclick", (e) => {
+                const cat = el.getAttribute("data-cat");
+                let nuevo = prompt(`Nuevo presupuesto mensual para ${cat}`, budgets[cat]);
+                if(nuevo !== null && !isNaN(parseFloat(nuevo))) {
+                    budgets[cat] = parseFloat(nuevo);
+                    updateDashboard();
+                }
+            });
+        });
+    }
+
+    // Gráfico de últimos 6 meses (ingresos, gastos)
+    function updateChart() {
+        const mesesUltimos = [];
+        const hoy = new Date();
+        for(let i=5; i>=0; i--) {
+            let d = new Date(hoy.getFullYear(), hoy.getMonth() - i, 1);
+            mesesUltimos.push({ año: d.getFullYear(), mes: d.getMonth() });
+        }
+        const ingresosArray = [], gastosArray = [];
+        mesesUltimos.forEach(({año, mes}) => {
+            let ingresos = 0, gastos = 0;
+            movimientos.forEach(m => {
+                const d = new Date(m.fecha);
+                if(d.getFullYear() === año && d.getMonth() === mes) {
+                    if(m.monto > 0) ingresos += m.monto;
+                    else gastos += Math.abs(m.monto);
+                }
+            });
+            ingresosArray.push(ingresos);
+            gastosArray.push(gastos);
+        });
+        const labels = mesesUltimos.map(m => `${m.mes+1}/${m.año}`);
+        const ctx = document.getElementById('monthlyChart').getContext('2d');
+        if(chartInstance) chartInstance.destroy();
+        chartInstance = new Chart(ctx, {
+            type: 'bar',
+            data: { labels, datasets: [
+                { label: 'Ingresos', data: ingresosArray, backgroundColor: '#D4AF37', borderRadius: 8 },
+                { label: 'Gastos', data: gastosArray, backgroundColor: '#FFFFFF', borderRadius: 8 }
+            ]},
+            options: { responsive: true, maintainAspectRatio: true, plugins: { legend: { labels: { color: '#FFF' } } } }
+        });
+    }
+
+    // Registrar movimiento nuevo
+    function agregarMovimiento() {
+        let concepto = document.getElementById("concepto").value.trim();
+        let monto = parseFloat(document.getElementById("monto").value);
+        let categoria = document.getElementById("categoria").value;
+        let tipo = document.getElementById("tipoMov").value;
+        let fecha = document.getElementById("fechaMovimiento").value;
+        if(!concepto || isNaN(monto) || monto === 0) { alert("Concepto y monto válido"); return; }
+        if(!fecha) fecha = new Date().toISOString().slice(0,10);
+        if(tipo === "gasto" && monto > 0) monto = -Math.abs(monto);
+        if(tipo === "ingreso" && monto < 0) monto = Math.abs(monto);
+        movimientos.push({ fecha, concepto, categoria, monto, tipo });
+        updateDashboard();
+        document.getElementById("concepto").value = "";
+        document.getElementById("monto").value = "";
+    }
+
+    // Configurar filtros UI
+    function bindFilters() {
+        const tipoSelect = document.getElementById("filtroTipo");
+        const diaInput = document.getElementById("fechaDia");
+        const mesSelect = document.getElementById("filtroMes");
+        const anioInput = document.getElementById("filtroAnio");
+        const aplicarBtn = document.getElementById("aplicarFiltro");
+        function updateFilterUI() {
+            const val = tipoSelect.value;
+            diaInput.disabled = (val !== "dia");
+            mesSelect.disabled = (val !== "mes");
+            anioInput.disabled = (val === "dia");
+            if(val === "dia") anioInput.disabled = false; // para el año del día también se usa
+        }
+        tipoSelect.addEventListener("change", updateFilterUI);
+        aplicarBtn.addEventListener("click", () => {
+            const tipo = tipoSelect.value;
+            let fechaDia = tipo === "dia" ? diaInput.value : null;
+            let mes = tipo === "mes" ? parseInt(mesSelect.value) : null;
+            let anio = parseInt(anioInput.value);
+            if(tipo === "dia" && !fechaDia) fechaDia = new Date().toISOString().slice(0,10);
+            if(tipo === "mes" && isNaN(mes)) mes = new Date().getMonth();
+            if(isNaN(anio)) anio = new Date().getFullYear();
+            currentFilter = { tipo, fecha: fechaDia, mes, anio };
+            updateDashboard();
+        });
+        updateFilterUI();
+        // aplicar filtro inicial (día actual)
+        diaInput.value = new Date().toISOString().slice(0,10);
+        aplicarBtn.click();
+    }
+
+    // Inicializar todo
+    function init() {
+        loadFromStorage();
+        bindFilters();
+        document.getElementById("btnAgregar").addEventListener("click", agregarMovimiento);
+        updateDashboard();
+    }
+    init();
+</script>
+</body>
+</html>
